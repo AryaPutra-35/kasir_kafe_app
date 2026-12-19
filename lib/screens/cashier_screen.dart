@@ -416,6 +416,9 @@ class _CashierScreenState extends State<CashierScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Kasir Kafe'),
+        // Nonaktifkan perubahan warna/tint AppBar bawaan Material 3 saat halaman digulir.
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         actions: [
           // Tombol toggle antara Light Mode dan Dark Mode.
           IconButton(
