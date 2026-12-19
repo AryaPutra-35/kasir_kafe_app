@@ -18,6 +18,9 @@ class Order {
   /// Mode pesanan: `'Take Away'` atau `'Pesanan Meja'`.
   final String modePesanan;
 
+  /// Nama customer/pelanggan pemesan (wajib untuk semua mode pesanan).
+  final String? namaCustomer;
+
   /// Nomor meja pelanggan (terisi jika `modePesanan == 'Pesanan Meja'`).
   final String? nomorMeja;
 
@@ -56,6 +59,7 @@ class Order {
     this.id,
     required this.waktuTransaksi,
     required this.modePesanan,
+    this.namaCustomer,
     this.nomorMeja,
     required this.subtotalAwal,
     required this.diskonB2G1,
@@ -74,6 +78,7 @@ class Order {
     int? id,
     DateTime? waktuTransaksi,
     String? modePesanan,
+    String? namaCustomer,
     String? nomorMeja,
     int? subtotalAwal,
     int? diskonB2G1,
@@ -90,6 +95,7 @@ class Order {
       id: id ?? this.id,
       waktuTransaksi: waktuTransaksi ?? this.waktuTransaksi,
       modePesanan: modePesanan ?? this.modePesanan,
+      namaCustomer: namaCustomer ?? this.namaCustomer,
       nomorMeja: nomorMeja ?? this.nomorMeja,
       subtotalAwal: subtotalAwal ?? this.subtotalAwal,
       diskonB2G1: diskonB2G1 ?? this.diskonB2G1,
@@ -112,6 +118,7 @@ class Order {
       'id': id,
       'waktu_transaksi': waktuTransaksi.toIso8601String(),
       'mode_pesanan': modePesanan,
+      'nama_customer': namaCustomer,
       'nomor_meja': nomorMeja,
       'subtotal_awal': subtotalAwal,
       'diskon_b2g1': diskonB2G1,
@@ -132,6 +139,7 @@ class Order {
       id: map['id'] as int?,
       waktuTransaksi: DateTime.parse(map['waktu_transaksi'] as String),
       modePesanan: map['mode_pesanan'] as String,
+      namaCustomer: map['nama_customer'] as String?,
       nomorMeja: map['nomor_meja'] as String?,
       subtotalAwal: (map['subtotal_awal'] as num).toInt(),
       diskonB2G1: (map['diskon_b2g1'] as num).toInt(),
@@ -151,6 +159,7 @@ class Order {
         'id': id,
         'waktuTransaksi': waktuTransaksi.toIso8601String(),
         'modePesanan': modePesanan,
+        'namaCustomer': namaCustomer,
         'nomorMeja': nomorMeja,
         'subtotalAwal': subtotalAwal,
         'diskonB2G1': diskonB2G1,
@@ -169,6 +178,7 @@ class Order {
         id: json['id'] as int?,
         waktuTransaksi: DateTime.parse(json['waktuTransaksi'] as String),
         modePesanan: json['modePesanan'] as String,
+        namaCustomer: json['namaCustomer'] as String?,
         nomorMeja: json['nomorMeja'] as String?,
         subtotalAwal: (json['subtotalAwal'] as num).toInt(),
         diskonB2G1: (json['diskonB2G1'] as num).toInt(),

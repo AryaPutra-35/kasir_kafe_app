@@ -118,6 +118,17 @@ class _OrderCard extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
+            // Tampilkan nama customer jika tersedia.
+            if (order.namaCustomer != null &&
+                order.namaCustomer!.trim().isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Customer: ${order.namaCustomer}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ],
             const Divider(height: 16),
             // Daftar item yang dibeli pada transaksi ini.
             ...order.items.map(

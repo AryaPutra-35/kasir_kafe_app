@@ -30,8 +30,11 @@ class CashierScreen extends StatefulWidget {
 }
 
 class _CashierScreenState extends State<CashierScreen> {
-  /// Key validasi form nomor meja saat mode Pesanan Meja aktif.
+  /// Key validasi form nama customer dan nomor meja.
   final _formKey = GlobalKey<FormState>();
+
+  /// Controller untuk kolom input nama customer (wajib untuk semua mode pesanan).
+  final _customerController = TextEditingController();
 
   /// Controller untuk kolom input nomor meja.
   final _tableController = TextEditingController();
@@ -41,6 +44,7 @@ class _CashierScreenState extends State<CashierScreen> {
 
   @override
   void dispose() {
+    _customerController.dispose();
     _tableController.dispose();
     super.dispose();
   }
@@ -71,11 +75,9 @@ class _CashierScreenState extends State<CashierScreen> {
     final cart = context.read<CartProvider>();
     if (cart.isEmpty) return;
 
-    // Validasi wajib isi nomor meja jika mode Pesanan Meja dipilih.
-    if (cart.modePesanan == 'Pesanan Meja') {
-      if (!(_formKey.currentState?.validate() ?? false)) {
-        return;
-      }
+    // Validasi wajib isi nama customer (semua mode) dan nomor meja (mode Pesanan Meja).
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
     }
 
     // Langkah 1: Minta kasir memilih metode pembayaran (Cash atau QRIS).
@@ -104,6 +106,7 @@ class _CashierScreenState extends State<CashierScreen> {
         cartItems: cart.items,
         waktuTransaksi: cart.effectiveTime,
         modePesanan: cart.modePesanan,
+        namaCustomer: cart.namaCustomer,
         nomorMeja: cart.nomorMeja,
         pricing: cart.pricing,
         metodePembayaran: metode,
@@ -111,8 +114,9 @@ class _CashierScreenState extends State<CashierScreen> {
         kembalian: kembalian,
       );
 
-      // Bersihkan keranjang dan kolom nomor meja setelah transaksi berhasil.
+      // Bersihkan keranjang, nama customer, dan kolom nomor meja setelah transaksi berhasil.
       cart.clearCart();
+      _customerController.clear();
       _tableController.clear();
 
       if (!mounted) return;
@@ -388,6 +392,7 @@ class _CashierScreenState extends State<CashierScreen> {
         expand: false,
         builder: (_, scrollController) => _CartPanel(
           formKey: _formKey,
+          customerController: _customerController,
           tableController: _tableController,
           isCheckingOut: _isCheckingOut,
           scrollController: scrollController,
@@ -480,6 +485,7 @@ class _CashierScreenState extends State<CashierScreen> {
                       margin: const EdgeInsets.fromLTRB(0, 8, 12, 12),
                       child: _CartPanel(
                         formKey: _formKey,
+                        customerController: _customerController,
                         tableController: _tableController,
                         isCheckingOut: _isCheckingOut,
                         onCheckout: _handleCheckout,
@@ -699,6 +705,7 @@ class _MobileCartBar extends StatelessWidget {
 /// Panel keranjang lengkap berisi daftar item, mode pesanan, rincian harga, dan tombol bayar.
 class _CartPanel extends StatelessWidget {
   final GlobalKey<FormState> formKey;
+  final TextEditingController customerController;
   final TextEditingController tableController;
   final bool isCheckingOut;
   final ScrollController? scrollController;
@@ -706,6 +713,7 @@ class _CartPanel extends StatelessWidget {
 
   const _CartPanel({
     required this.formKey,
+    required this.customerController,
     required this.tableController,
     required this.isCheckingOut,
     required this.onCheckout,
@@ -796,6 +804,24 @@ class _CartPanel extends StatelessWidget {
                   selected: {cart.modePesanan},
                   onSelectionChanged: (selection) {
                     cart.setModePesanan(selection.first);
+                  },
+                ),
+                // Input Nama Customer (wajib diisi untuk semua mode pesanan).
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: customerController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nama Customer *',
+                    hintText: 'Contoh: Budi',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  onChanged: cart.setNamaCustomer,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Nama customer wajib diisi';
+                    }
+                    return null;
                   },
                 ),
                 // Input Nomor Meja hanya tampil ketika mode Pesanan Meja aktif.

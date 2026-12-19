@@ -20,6 +20,9 @@ class CartProvider extends ChangeNotifier {
   /// Mode pesanan aktif: `'Take Away'` atau `'Pesanan Meja'`.
   String _modePesanan = 'Take Away';
 
+  /// Nama customer/pelanggan pemesan (wajib untuk semua mode pesanan).
+  String _namaCustomer = '';
+
   /// Nomor meja jika mode pesanan adalah `'Pesanan Meja'`.
   String _nomorMeja = '';
 
@@ -30,6 +33,7 @@ class CartProvider extends ChangeNotifier {
   // --- Getter publik untuk dibaca oleh UI ---
   List<CartItem> get items => List.unmodifiable(_items);
   String get modePesanan => _modePesanan;
+  String get namaCustomer => _namaCustomer;
   String get nomorMeja => _nomorMeja;
   DateTime? get simulatedTime => _simulatedTime;
 
@@ -55,6 +59,12 @@ class CartProvider extends ChangeNotifier {
     if (mode != 'Pesanan Meja') {
       _nomorMeja = '';
     }
+    notifyListeners();
+  }
+
+  /// Memperbarui nilai nama customer yang diketik pengguna.
+  void setNamaCustomer(String value) {
+    _namaCustomer = value;
     notifyListeners();
   }
 
@@ -113,9 +123,10 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Mengosongkan semua item di keranjang dan mereset nomor meja.
+  /// Mengosongkan semua item di keranjang serta mereset nama customer dan nomor meja.
   void clearCart() {
     _items.clear();
+    _namaCustomer = '';
     _nomorMeja = '';
     notifyListeners();
   }

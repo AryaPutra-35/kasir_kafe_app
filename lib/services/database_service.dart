@@ -65,14 +65,15 @@ class DatabaseService {
 
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
   }
 
   /// Callback migrasi skema database ketika versi database dinaikkan.
-  /// Menambahkan kolom metode pembayaran, uang bayar, dan kembalian pada tabel `orders`.
+  /// - v2: menambahkan kolom metode pembayaran, uang bayar, dan kembalian.
+  /// - v3: menambahkan kolom nama_customer pada tabel `orders`.
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await db.execute(
@@ -83,6 +84,11 @@ class DatabaseService {
       );
       await db.execute(
         'ALTER TABLE orders ADD COLUMN kembalian INTEGER',
+      );
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE orders ADD COLUMN nama_customer TEXT',
       );
     }
   }
@@ -108,6 +114,7 @@ class DatabaseService {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         waktu_transaksi TEXT NOT NULL,
         mode_pesanan TEXT NOT NULL,
+        nama_customer TEXT,
         nomor_meja TEXT,
         subtotal_awal INTEGER NOT NULL,
         diskon_b2g1 INTEGER NOT NULL,

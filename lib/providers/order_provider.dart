@@ -90,6 +90,7 @@ class OrderProvider extends ChangeNotifier {
     required List<CartItem> cartItems,
     required DateTime waktuTransaksi,
     required String modePesanan,
+    String? namaCustomer,
     String? nomorMeja,
     required PricingResult pricing,
     required String metodePembayaran,
@@ -114,6 +115,7 @@ class OrderProvider extends ChangeNotifier {
     final order = Order(
       waktuTransaksi: waktuTransaksi,
       modePesanan: modePesanan,
+      namaCustomer: namaCustomer?.trim(),
       nomorMeja: modePesanan == 'Pesanan Meja' ? nomorMeja?.trim() : null,
       subtotalAwal: pricing.subtotalAwal,
       diskonB2G1: pricing.diskonB2G1,
