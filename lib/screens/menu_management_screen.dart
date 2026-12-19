@@ -5,7 +5,12 @@
 //         menghapus menu dengan dialog konfirmasi dan validasi form input.
 // =============================================================================
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../models/menu_item.dart';
@@ -17,6 +22,23 @@ import '../widgets/state_views.dart';
 class MenuManagementScreen extends StatelessWidget {
   const MenuManagementScreen({super.key});
 
+  /// Memilih gambar dari galeri lalu menyalinnya ke direktori internal aplikasi
+  /// agar path gambar tetap permanen saat aplikasi ditutup/dibuka ulang.
+  Future<String?> _pickAndSaveImage() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
+    if (picked == null) return null;
+
+    final appDir = await getApplicationDocumentsDirectory();
+    final ext = p.extension(picked.path);
+    final fileName = 'menu_${DateTime.now().millisecondsSinceEpoch}$ext';
+    final savedFile = await File(picked.path).copy(p.join(appDir.path, fileName));
+    return savedFile.path;
+  }
+
   /// Menampilkan dialog form tambah menu baru (jika [existing] null) atau edit menu.
   Future<void> _showMenuForm(BuildContext context, {MenuItem? existing}) async {
     final formKey = GlobalKey<FormState>();
@@ -24,7 +46,7 @@ class MenuManagementScreen extends StatelessWidget {
     final hargaController = TextEditingController(
       text: existing != null ? existing.harga.toString() : '',
     );
-    final fotoController = TextEditingController(text: existing?.fotoUrl ?? '');
+    String? fotoPath = existing?.fotoUrl;
     String kategori = existing?.kategori ?? 'Makanan';
     bool isPromo = existing?.isPromo ?? false;
 
@@ -92,13 +114,50 @@ class MenuManagementScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 12),
-                  // Input URL foto opsional.
-                  TextFormField(
-                    controller: fotoController,
-                    decoration: const InputDecoration(
-                      labelText: 'URL Foto (Opsional)',
-                      border: OutlineInputBorder(),
+                  // Pilihan gambar dari galeri perangkat (opsional) dengan preview.
+                  if (fotoPath != null &&
+                      fotoPath!.isNotEmpty &&
+                      File(fotoPath!).existsSync()) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        File(fotoPath!),
+                        height: 120,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
                     ),
+                    const SizedBox(height: 8),
+                  ],
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final savedPath = await _pickAndSaveImage();
+                          if (savedPath != null) {
+                            setState(() => fotoPath = savedPath);
+                          }
+                        },
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Pilih Gambar dari Galeri'),
+                      ),
+                      if (fotoPath != null && fotoPath!.isNotEmpty)
+                        TextButton.icon(
+                          onPressed: () => setState(() => fotoPath = null),
+                          icon: Icon(
+                            Icons.delete_outline,
+                            color: Theme.of(ctx).colorScheme.error,
+                          ),
+                          label: Text(
+                            'Hapus Gambar',
+                            style: TextStyle(
+                              color: Theme.of(ctx).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   // Switch untuk mengaktifkan promo Beli 2 Gratis 1.
@@ -129,9 +188,7 @@ class MenuManagementScreen extends StatelessWidget {
                   kategori: kategori,
                   harga: int.parse(hargaController.text.trim()),
                   isPromo: isPromo,
-                  fotoUrl: fotoController.text.trim().isEmpty
-                      ? null
-                      : fotoController.text.trim(),
+                  fotoUrl: fotoPath,
                 );
 
                 final provider = context.read<MenuProvider>();
@@ -233,11 +290,29 @@ class MenuManagementScreen extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = items[index];
         final isMinuman = item.kategori.toLowerCase() == 'minuman';
+        final hasLocalImage = item.fotoUrl != null &&
+            item.fotoUrl!.trim().isNotEmpty &&
+            File(item.fotoUrl!.trim()).existsSync();
         return Card(
           child: ListTile(
-            leading: CircleAvatar(
-              child: Icon(isMinuman ? Icons.local_cafe : Icons.restaurant),
-            ),
+            leading: hasLocalImage
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.file(
+                      File(item.fotoUrl!.trim()),
+                      width: 40,
+                      height: 40,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => CircleAvatar(
+                        child: Icon(
+                          isMinuman ? Icons.local_cafe : Icons.restaurant,
+                        ),
+                      ),
+                    ),
+                  )
+                : CircleAvatar(
+                    child: Icon(isMinuman ? Icons.local_cafe : Icons.restaurant),
+                  ),
             title: Row(
               children: [
                 Expanded(

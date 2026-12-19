@@ -5,6 +5,8 @@
 //         badge promo "Beli 2 Gratis 1", label kategori, harga, dan tombol tambah.
 // =============================================================================
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../models/menu_item.dart';
@@ -133,7 +135,8 @@ class MenuCard extends StatelessWidget {
     );
   }
 
-  /// Menampilkan gambar menu dari URL jika tersedia, atau ikon kategori sebagai fallback.
+  /// Menampilkan gambar menu dari file lokal jika tersedia dan ada di perangkat,
+  /// atau ikon kategori sebagai fallback jika kosong / file tidak ditemukan.
   Widget _buildThumbnail(ColorScheme colorScheme, bool isMinuman) {
     final fallback = Container(
       color: isMinuman
@@ -146,12 +149,18 @@ class MenuCard extends StatelessWidget {
       ),
     );
 
-    if (item.fotoUrl == null || item.fotoUrl!.trim().isEmpty) {
+    final path = item.fotoUrl?.trim();
+    if (path == null || path.isEmpty) {
       return fallback;
     }
 
-    return Image.network(
-      item.fotoUrl!,
+    final file = File(path);
+    if (!file.existsSync()) {
+      return fallback;
+    }
+
+    return Image.file(
+      file,
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => fallback,
     );
