@@ -49,10 +49,10 @@ class CartProvider extends ChangeNotifier {
   // PENGATURAN MODE PESANAN & SIMULASI WAKTU
   // ===========================================================================
 
-  /// Mengubah mode pesanan. Jika kembali ke `Take Away`, nomor meja dikosongkan.
+  /// Mengubah mode pesanan. Jika bukan `Pesanan Meja`, nomor meja dikosongkan.
   void setModePesanan(String mode) {
     _modePesanan = mode;
-    if (mode == 'Take Away') {
+    if (mode != 'Pesanan Meja') {
       _nomorMeja = '';
     }
     notifyListeners();

@@ -774,7 +774,7 @@ class _CartPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Pilihan mode pesanan: Take Away atau Pesanan Meja.
+                // Pilihan mode pesanan: Take Away, Dine In, atau Pesanan Meja.
                 SegmentedButton<String>(
                   segments: const [
                     ButtonSegment(
@@ -783,8 +783,13 @@ class _CartPanel extends StatelessWidget {
                       icon: Icon(Icons.takeout_dining_outlined),
                     ),
                     ButtonSegment(
+                      value: 'Dine In',
+                      label: Text('Dine In'),
+                      icon: Icon(Icons.restaurant_outlined),
+                    ),
+                    ButtonSegment(
                       value: 'Pesanan Meja',
-                      label: Text('Pesanan Meja'),
+                      label: Text('Meja'),
                       icon: Icon(Icons.table_restaurant_outlined),
                     ),
                   ],
