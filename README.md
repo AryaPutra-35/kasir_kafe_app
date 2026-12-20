@@ -1,7 +1,7 @@
 # Kasir Kafe App (Pemesanan Menu Kafe)
 
-**Nama: I Nyoman Arya Putra Yasa**  
-**NIM: 2401020066**
+**Nama:** I Nyoman Arya Putra Yasa  
+**NIM:** 2401020066
 
 ## Deskripsi Fitur
 Aplikasi **Kasir Kafe** adalah aplikasi Point of Sale (POS) berbasis Flutter untuk pemesanan menu makanan dan minuman kafe dengan penyimpanan lokal persisten (`sqflite`) dan manajemen state menggunakan `Provider`.
@@ -48,13 +48,16 @@ Aplikasi **Kasir Kafe** adalah aplikasi Point of Sale (POS) berbasis Flutter unt
    ```
 
 ## Screenshot Aplikasi
-*(Tambahkan minimal 4 screenshot aplikasi di bawah ini)*
 
 1. **Layar Kasir / Katalog & Keranjang**  
-   `![Layar Kasir](screenshots/kasir.png)`
-2. **Layar Manajemen Menu (CRUD)**  
-   `![Manajemen Menu](screenshots/menu_crud.png)`
-3. **Layar Riwayat Pesanan**  
-   `![Riwayat Pesanan](screenshots/riwayat.png)`
-4. **Layar Menu Terlaris (Best Seller)**  
-   `![Menu Terlaris](screenshots/best_seller.png)`
+   <img width="220" height="489" alt="Screenshot_20261220_172001" src="https://github.com/user-attachments/assets/2ff45a79-772b-4604-81d8-1c335d527544" />
+
+3. **Layar Manajemen Menu (CRUD)**  
+   <img width="220" height="489" alt="Screenshot_20261220_172021" src="https://github.com/user-attachments/assets/ef2435d7-5a48-4c64-a2b4-b5972cff61ce" />
+
+4. **Layar Riwayat Pesanan**  
+   <img width="220" height="489" alt="Screenshot_20261220_172030" src="https://github.com/user-attachments/assets/5a8b3ed4-363e-40ad-a8a7-8cada992e310" />
+
+5. **Layar Menu Terlaris (Best Seller)**  
+   <img width="220" height="489" alt="Screenshot_20261220_172045" src="https://github.com/user-attachments/assets/31a980b4-7ab3-41f0-a341-ca1500d24f44" />
+
