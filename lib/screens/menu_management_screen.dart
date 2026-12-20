@@ -19,8 +19,16 @@ import '../utils/formatters.dart';
 import '../widgets/state_views.dart';
 
 /// Layar pengelolaan data katalog menu kafe (Create, Read, Update, Delete).
-class MenuManagementScreen extends StatelessWidget {
+class MenuManagementScreen extends StatefulWidget {
   const MenuManagementScreen({super.key});
+
+  @override
+  State<MenuManagementScreen> createState() => _MenuManagementScreenState();
+}
+
+class _MenuManagementScreenState extends State<MenuManagementScreen> {
+  /// Kategori filter aktif pada halaman manajemen menu (`Semua`, `Makanan`, `Minuman`).
+  String _selectedCategory = 'Semua';
 
   /// Memilih gambar dari galeri lalu menyalinnya ke direktori internal aplikasi
   /// agar path gambar tetap permanen saat aplikasi ditutup/dibuka ulang.
@@ -268,103 +276,146 @@ class MenuManagementScreen extends StatelessWidget {
       );
     }
 
-    final items = menuProvider.allItems;
-    if (items.isEmpty) {
-      return EmptyStateView(
-        icon: Icons.restaurant_menu,
-        title: 'Belum Ada Menu',
-        subtitle: 'Tambahkan menu makanan atau minuman pertama Anda.',
-        action: FilledButton.icon(
-          onPressed: () => _showMenuForm(context),
-          icon: const Icon(Icons.add),
-          label: const Text('Tambah Menu'),
-        ),
-      );
-    }
+    final allItems = menuProvider.allItems;
+    // Terapkan filter kategori lokal pada halaman manajemen menu.
+    final items = _selectedCategory == 'Semua'
+        ? allItems
+        : allItems.where((item) => item.kategori == _selectedCategory).toList();
 
-    // Daftar kartu menu dengan tombol Edit dan Hapus di sisi kanan.
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final item = items[index];
-        final isMinuman = item.kategori.toLowerCase() == 'minuman';
-        final hasLocalImage = item.fotoUrl != null &&
-            item.fotoUrl!.trim().isNotEmpty &&
-            File(item.fotoUrl!.trim()).existsSync();
-        return Card(
-          child: ListTile(
-            leading: hasLocalImage
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.file(
-                      File(item.fotoUrl!.trim()),
-                      width: 40,
-                      height: 40,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => CircleAvatar(
-                        child: Icon(
-                          isMinuman ? Icons.local_cafe : Icons.restaurant,
+    // Tampilkan bar filter kategori di atas daftar menu.
+    return Column(
+      children: [
+        // Deretan ChoiceChip untuk memilih filter kategori.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          child: Row(
+            children: ['Semua', 'Makanan', 'Minuman'].map((cat) {
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(cat),
+                  selected: _selectedCategory == cat,
+                  onSelected: (_) {
+                    setState(() => _selectedCategory = cat);
+                  },
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        Expanded(
+          child: items.isEmpty
+              ? EmptyStateView(
+                  icon: Icons.restaurant_menu,
+                  title: allItems.isEmpty
+                      ? 'Belum Ada Menu'
+                      : 'Menu Tidak Ditemukan',
+                  subtitle: allItems.isEmpty
+                      ? 'Tambahkan menu makanan atau minuman pertama Anda.'
+                      : 'Belum ada menu pada kategori $_selectedCategory.',
+                  action: allItems.isEmpty
+                      ? FilledButton.icon(
+                          onPressed: () => _showMenuForm(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Tambah Menu'),
+                        )
+                      : null,
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 80),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final isMinuman = item.kategori.toLowerCase() == 'minuman';
+                    final hasLocalImage = item.fotoUrl != null &&
+                        item.fotoUrl!.trim().isNotEmpty &&
+                        File(item.fotoUrl!.trim()).existsSync();
+                    return Card(
+                      child: ListTile(
+                        leading: hasLocalImage
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: Image.file(
+                                  File(item.fotoUrl!.trim()),
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => CircleAvatar(
+                                    child: Icon(
+                                      isMinuman
+                                          ? Icons.local_cafe
+                                          : Icons.restaurant,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : CircleAvatar(
+                                child: Icon(
+                                  isMinuman
+                                      ? Icons.local_cafe
+                                      : Icons.restaurant,
+                                ),
+                              ),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.nama,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            // Tampilkan badge B2G1 jika item sedang promo.
+                            if (item.isPromo)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.deepOrange,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  'B2G1',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        subtitle: Text(
+                          '${item.kategori} • ${AppFormatters.rupiah(item.harga)}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () =>
+                                  _showMenuForm(context, existing: item),
+                            ),
+                            IconButton(
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              onPressed: () => _confirmDelete(context, item),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  )
-                : CircleAvatar(
-                    child: Icon(isMinuman ? Icons.local_cafe : Icons.restaurant),
-                  ),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item.nama,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                    );
+                  },
                 ),
-                // Tampilkan badge B2G1 jika item sedang promo.
-                if (item.isPromo)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.deepOrange,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Text(
-                      'B2G1',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            subtitle: Text(
-              '${item.kategori} • ${AppFormatters.rupiah(item.harga)}',
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _showMenuForm(context, existing: item),
-                ),
-                IconButton(
-                  icon: Icon(
-                    Icons.delete_outline,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  onPressed: () => _confirmDelete(context, item),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+        ),
+      ],
     );
   }
 }
